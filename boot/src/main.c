@@ -74,12 +74,13 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *system) {
   print_done();
 
   boot_info->magic = BOOT_INFO_MAGIC;
+  FramebufferFormat fmt = (FramebufferFormat)gop.fmt;
   boot_info->framebuffer =
-      (FramebufferInfo){gop.framebuffer, gop.width, gop.height, gop.pitch};
+      (FramebufferInfo){gop.framebuffer, gop.width, gop.height, gop.pitch, fmt};
   boot_info->memory_map = mem_map.entries;
   boot_info->memory_map_size = mem_map.size;
-  boot_info->kernel_base = 0;
-  boot_info->kernel_size = kernel.size;
+  boot_info->kernel_base = entry.base;
+  boot_info->kernel_size = entry.size;
 
   print(L"Exitin boot services and jumping to kernel...");
   status = gBS->ExitBootServices(image, mem_map.key);

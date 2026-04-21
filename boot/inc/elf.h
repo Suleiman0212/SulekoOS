@@ -42,6 +42,8 @@ typedef struct __attribute__((packed)) {
 
 typedef struct __attribute__((packed)) {
   void (*ptr)();
+  uint64_t base;
+  uint64_t size;
 } ElfEntry;
 
 ElfEntry elf_load(File elf);

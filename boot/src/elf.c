@@ -56,5 +56,6 @@ ElfEntry elf_load(File elf) {
   }
 
   print_done();
-  return (ElfEntry){(void (*)())(uintptr_t)ehdr->e_entry};
+  return (ElfEntry){(void (*)())(uintptr_t)ehdr->e_entry, min_addr,
+                    max_addr - min_addr};
 }

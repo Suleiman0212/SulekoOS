@@ -1,4 +1,5 @@
 #include "gop.h"
+#include "efiprot.h"
 #include "utils.h"
 
 GOPInfo gop_get() {
@@ -14,9 +15,22 @@ GOPInfo gop_get() {
     return (GOPInfo){NULL, 0, 0, 0};
   }
 
+  GopFormat fmt;
+  switch (gop->Mode->Info->PixelFormat) {
+  case PixelRedGreenBlueReserved8BitPerColor:
+    fmt = GOP_FORMAT_RGB;
+    break;
+  case PixelBlueGreenRedReserved8BitPerColor:
+    fmt = GOP_FORMAT_BGR;
+    break;
+  default:
+    fmt = GOP_FORMAT_RGB;
+    break;
+  }
+
   print_done();
   return (GOPInfo){(UINT32 *)gop->Mode->FrameBufferBase,
                    gop->Mode->Info->HorizontalResolution,
                    gop->Mode->Info->VerticalResolution,
-                   gop->Mode->Info->PixelsPerScanLine};
+                   gop->Mode->Info->PixelsPerScanLine, fmt};
 }
