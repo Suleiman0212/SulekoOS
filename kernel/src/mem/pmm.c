@@ -20,7 +20,7 @@ int bitmap_test(uint64_t frame) {
 void pmm_init() {
   MemoryMapEntry *best = NULL;
 
-  uint64_t entry_count = boot_info->memory_map_size / sizeof(MemoryMapEntry);
+  uint64_t entry_count = boot_info->memory_map_entries_count;
 
   for (uint64_t i = 0; i < entry_count; i++) {
     MemoryMapEntry *entry = &boot_info->memory_map[i];
@@ -33,11 +33,12 @@ void pmm_init() {
   uint64_t mem_top = 0;
   for (uint64_t i = 0; i < entry_count; i++) {
     MemoryMapEntry *entry = &boot_info->memory_map[i];
-    uint64_t end = entry->base + entry->size;
-    if (end > mem_top)
-      mem_top = end;
+    if (entry->type == MEMORY_FREE) {
+      uint64_t end = entry->base + entry->size;
+      if (end > mem_top)
+        mem_top = end;
+    }
   }
-
   pmm_frames = mem_top / PMM_PAGE_SIZE;
   pmm_base = 0;
 
@@ -101,4 +102,15 @@ uint64_t pmm_alloc_frame(void) { return pmm_alloc_frames(1); }
 void pmm_free_frame(uint64_t addr) {
   uint64_t frame = (addr - pmm_base) / PMM_PAGE_SIZE;
   bitmap_clear(frame);
+}
+
+uint64_t pmm_frames_count() { return pmm_frames; }
+
+uint64_t pmm_free_frames_count() {
+  uint64_t count = 0;
+  for (int i = 0; i < pmm_frames; i++)
+    if (!bitmap_test(i))
+      count++;
+
+  return count;
 }

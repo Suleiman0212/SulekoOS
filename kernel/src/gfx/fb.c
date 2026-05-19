@@ -1,4 +1,4 @@
-#include "fb/fb.h"
+#include "gfx/fb.h"
 
 uint32_t *fb_buffer;
 uint32_t fb_width;
@@ -16,9 +16,11 @@ void fb_init() {
 
 void fb_put_pixel(uint32_t x, uint32_t y, uint32_t rgb) {
   uint32_t color;
-  if (boot_info->framebuffer.format == FB_FORMAT_BGR)
-    color = ((rgb & 0xFF) << 16) | (rgb & 0x00FF00) | ((rgb >> 16) & 0xFF);
-  else
+  if (boot_info->framebuffer.format == FB_FORMAT_RGB) {
+    color =
+        ((rgb & 0x0000FF) << 16) | (rgb & 0x00FF00) | ((rgb & 0xFF0000) >> 16);
+  } else {
     color = rgb;
+  }
   fb_buffer[y * fb_pitch + x] = color;
 }

@@ -12,18 +12,19 @@
 
 static inline uint32_t mem_type(uint32_t type) {
   switch (type) {
-  case 7:
+  case 3: // EfiBootServicesCode
+  case 4: // EfiBootServicesData
+  case 7: // EfiConventionalMemory
     return MEMORY_FREE;
-  case 9:
+  case 1: // EfiLoaderCode
+  case 2: // EfiLoaderData
+    return MEMORY_BOOTLOADER;
+  case 9:  // EfiACPIReclaimMemory
+  case 10: // EfiACPIMemoryNVS
     return MEMORY_ACPI;
-  case 10:
-    return MEMORY_ACPI;
-  case 11:
+  case 11: // EfiMemoryMappedIO
+  case 12: // EfiMemoryMappedIOPortSpace
     return MEMORY_MMIO;
-  case 1:
-    return MEMORY_BOOTLOADER;
-  case 2:
-    return MEMORY_BOOTLOADER;
   default:
     return MEMORY_RESERVED;
   }
@@ -31,7 +32,7 @@ static inline uint32_t mem_type(uint32_t type) {
 
 typedef struct {
   MemoryMapEntry *entries;
-  UINTN size;
+  UINTN entries_count;
   UINTN key;
 } MemoryMap;
 

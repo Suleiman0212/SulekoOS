@@ -35,7 +35,7 @@ typedef struct {
   uint64_t magic;
   FramebufferInfo framebuffer;
   MemoryMapEntry *memory_map;
-  uint64_t memory_map_size;
+  uint64_t memory_map_entries_count;
   uint64_t kernel_base;
   uint64_t kernel_size;
 } BootInfo;

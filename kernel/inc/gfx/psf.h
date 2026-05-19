@@ -15,4 +15,4 @@ typedef struct {
   uint32_t width;
 } PSF_Font;
 
-void psf_init(unsigned char file[], unsigned int file_size);
+static PSF_Font *psf_load(unsigned char *file) { return (PSF_Font *)file; }

@@ -5,9 +5,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(KERNEL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/main.c
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/fb/fb.c
   ${CMAKE_CURRENT_SOURCE_DIR}/src/mem/pmm.c
   ${CMAKE_CURRENT_SOURCE_DIR}/src/mem/heap.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/gfx/fb.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/gfx/term.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/str.c
 )
 
 set(KERNEL_ELF ${CMAKE_BINARY_DIR}/kernel.elf)
@@ -21,7 +23,7 @@ target_include_directories(kernel_index PRIVATE
 target_compile_options(kernel_index PRIVATE
     -ffreestanding -mno-red-zone -fno-pie
     -fno-unwind-tables -fno-asynchronous-unwind-tables
-    -m64 -mcmodel=large
+    -m64 -mcmodel=large -DDEBUG
 )
 
 set(KERNEL_OBJECTS)
@@ -39,7 +41,7 @@ foreach(SRC ${KERNEL_SOURCES})
                 -I${CMAKE_CURRENT_SOURCE_DIR}/../shared
                 -fno-pie -no-pie -ffreestanding -mno-red-zone
                 -nostdlib -fno-unwind-tables -fno-asynchronous-unwind-tables
-                -fno-exceptions -m64 -mcmodel=large
+                -fno-exceptions -m64 -mcmodel=large -DDEBUG
         DEPENDS ${SRC}
     )
 endforeach()
