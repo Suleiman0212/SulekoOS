@@ -24,3 +24,12 @@ void fb_put_pixel(uint32_t x, uint32_t y, uint32_t rgb) {
   }
   fb_buffer[y * fb_pitch + x] = color;
 }
+
+void fb_safe_put_pixel(int32_t x, int32_t y, uint32_t color) {
+  if (x < 0 || y < 0)
+    return;
+
+  if ((uint32_t)x >= fb_width || (uint32_t)y >= fb_height)
+    return;
+  fb_put_pixel((uint32_t)x, (uint32_t)y, color);
+}

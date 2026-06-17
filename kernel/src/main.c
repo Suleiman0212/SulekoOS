@@ -1,8 +1,12 @@
+#include "app/term.h"
 #include "boot_info.h"
+#include "cpu/gdt.h"
+#include "cpu/idt.h"
 #include "cyr_a8x16.h"
+#include "drv/pit.h"
+#include "drv/ps2kbd.h"
 #include "gfx/fb.h"
 #include "gfx/psf.h"
-#include "gfx/term.h"
 #include "mem/heap.h"
 #include "mem/pmm.h"
 #include "utils/str.h"
@@ -15,30 +19,36 @@ void _start(BootInfo *info) {
       ;
   boot_info = info;
 
-  pmm_init();  // Physical Memory Maneger
-  heap_init(); // HEAP
-  fb_init();   // Framebuffer
+  pmm_init();
+  heap_init();
+  fb_init();
   fb_fill_screen(FB_COLOR_BLACK);
 
-  // Terminal
   PSF_Font *font = psf_load(cyr_a8x16_psfu);
-  term_init(font, cyr_a8x16_psfu, 1);
-  print("SULEKO.\n");
+  term_init(font, cyr_a8x16_psfu, 2);
 
-// Debug
-#ifdef DEBUG
-  print("Kernel base: %x\n", boot_info->kernel_base);
-  print("Kernel size: %ukb\n", boot_info->kernel_size / 1024);
-  print("Memmap entries: %u(%ukb)\n", boot_info->memory_map_entries_count,
-        boot_info->memory_map_entries_count * sizeof(MemoryMapEntry));
-  uint64_t pages = pmm_frames_count();
-  print("Total Pages: %u(%umb)\n", pages, pages * PMM_PAGE_SIZE / 1024 / 1024);
+  term_set_fg(0xaa33bb);
+  print("SULEKO OS\n\n");
+  term_set_fg(0xffffff);
 
-  uint64_t free_pages = pmm_free_frames_count();
-  print("Free pages: %u(%umb)\n", free_pages,
-        free_pages * PMM_PAGE_SIZE / 1024 / 1024);
-#endif /* ifdef DEBUF */
+  log_ok("PMM");
+  log_ok("Heap");
+  log_ok("Framebuffer");
+  log_ok("Terminal");
 
+  gdt_init();
+  log_ok("GDT");
+
+  idt_init();
+  log_ok("IDT");
+
+  pit_init();
+  log_ok("PIT");
+
+  kbd_init();
+  log_ok("PS2 KBD");
+
+  log_info("All systems initialized");
   for (;;)
     ;
 }

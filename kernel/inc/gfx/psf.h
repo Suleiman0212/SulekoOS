@@ -16,3 +16,5 @@ typedef struct {
 } PSF_Font;
 
 static PSF_Font *psf_load(unsigned char *file) { return (PSF_Font *)file; }
+void psf_render_char(PSF_Font *font, unsigned char *font_file, char ch, int cx,
+                     int cy, uint32_t fg, uint32_t bg, int scale);

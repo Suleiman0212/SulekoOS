@@ -1,0 +1,38 @@
+$PROJECT 'SulekoBoot'
+$BUILD_DIR 'build'
+$TARGET 'BOOTX64.EFI'
+
+$CC 'x86_64-w64-mingw32-gcc'
+$LD 'x86_64-w64-mingw32-gcc'
+
+$CFLAGS [
+    '-ffreestanding'
+    '-fno-stack-protector'
+    '-fno-stack-check'
+    '-fshort-wchar'
+    '-mno-red-zone'
+    '-fno-builtin'
+    '-Wall'
+]
+
+$LDFLAGS [
+    '-nostdlib'
+    '-Wl,-dll'
+    '-Wl,--subsystem,10'
+    '-Wl,-e,efi_main'
+    '-Wl,--image-base,0x400000'
+]
+
+$SOURCES [
+    'src/main.c'
+    'src/file.c'
+    'src/elf.c'
+    'src/gop.c'
+    'src/mem.c'
+]
+
+$INCLUDE [
+    'inc'
+    'efi-inc'
+    '../shared'
+]

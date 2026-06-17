@@ -1,5 +1,6 @@
-#include "gfx/term.h"
+#include "app/term.h"
 #include "gfx/fb.h"
+#include "gfx/psf.h"
 #include "mem/mem.h"
 
 #define TERM_TAB_SIZE 4
@@ -27,36 +28,12 @@ void term_init(PSF_Font *font, unsigned char *font_file, int scale) {
   term_clear();
 }
 
-void term_render_cell(char ch, int cx, int cy, uint32_t fg, uint32_t bg,
-                      int scale) {
-  unsigned char *glyph = (unsigned char *)term_psf_font_file +
-                         term_psf_font->headersize +
-                         (unsigned char)ch * term_psf_font->bytesperglyph;
-
-  for (int y = 0; y < term_psf_font->height; y++) {
-    for (int x = 0; x < term_psf_font->width; x++) {
-      int byte_idx = x / 8;
-      int bit_mask = 0x80 >> (x % 8);
-
-      uint32_t color =
-          (glyph[y * ((term_psf_font->width + 7) / 8) + byte_idx] & bit_mask)
-              ? fg
-              : bg;
-
-      for (int sy = 0; sy < scale; sy++)
-        for (int sx = 0; sx < scale; sx++)
-          fb_put_pixel(cx * term_psf_font->width * scale + x * scale + sx,
-                       cy * term_psf_font->height * scale + y * scale + sy,
-                       color);
-    }
-  }
-}
-
 void term_render() {
   for (int y = 0; y < term_rows; y++) {
     for (int x = 0; x < term_cols; x++) {
       TermCell cell = TERM_CELL(x, y);
-      term_render_cell(cell.ch, x, y, cell.fg, cell.bg, term_scale);
+      psf_render_char(term_psf_font, term_psf_font_file, cell.ch, x, y, cell.fg,
+                      cell.bg, term_scale);
     }
   }
 }
@@ -97,7 +74,8 @@ void term_put_at(char ch, int x, int y, uint32_t fg, uint32_t bg) {
   TERM_CELL(x, y).fg = fg;
   TERM_CELL(x, y).bg = bg;
 
-  term_render_cell(ch, x, y, fg, bg, term_scale);
+  psf_render_char(term_psf_font, term_psf_font_file, ch, x, y, fg, bg,
+                  term_scale);
 }
 
 void term_printchar(char ch) {

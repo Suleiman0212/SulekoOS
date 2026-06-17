@@ -1,0 +1,45 @@
+$PROJECT 'SulekoKernel'
+$BUILD_DIR 'build'
+$TARGET 'kernel.elf'
+
+$CC 'gcc'
+$LD 'ld'
+
+$CFLAGS [
+    '-ffreestanding'
+    '-mno-red-zone'
+    '-fno-pie'
+    '-fno-unwind-tables'
+    '-fno-asynchronous-unwind-tables'
+    '-nostdlib'
+    '-m64'
+    '-mcmodel=large'
+    '-mgeneral-regs-only'
+    '-DDEBUG'
+]
+
+$LDFLAGS [
+    '-Tlinker.ld'
+    '-nostdlib'
+]
+
+$SOURCES [
+    'src/main.c'
+    'src/mem/pmm.c'
+    'src/mem/heap.c'
+    'src/gfx/fb.c'
+    'src/gfx/psf.c'
+    'src/utils/str.c'
+    'src/cpu/gdt.c'
+    'src/cpu/idt.c'
+    'src/cpu/pic.c'
+    'src/drv/pit.c'
+    'src/drv/ps2kbd.c'
+    'src/app/term.c'
+]
+
+$INCLUDE [
+    'inc'
+    'assets'
+    '../shared'
+]
